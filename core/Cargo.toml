@@ -1,0 +1,14 @@
+[package]
+name = "monovm-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Cross-platform virtual machine engine and QEMU/hypervisor orchestration core"
+
+[lib]
+name = "monovm_core"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]

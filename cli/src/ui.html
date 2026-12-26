@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MONOVM — Sanal Makine Yöneticisi</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #000000;
+      --muted: #555555;
+      --rule: #000000;
+      --faint: #e5e5e5;
+    }
+    [data-theme="dark"] {
+      --bg: #000000;
+      --ink: #ffffff;
+      --muted: #999999;
+      --rule: #ffffff;
+      --faint: #222222;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 96px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--rule);
+      margin-bottom: 32px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .meta-strip {
+      display: flex;
+      gap: 24px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    button, .link-btn {
+      background: transparent;
+      color: var(--ink);
+      border: none;
+      border-bottom: 1px solid var(--rule);
+      padding: 2px 0;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.55;
+    }
+    button.primary {
+      font-weight: 700;
+      border-bottom-width: 2px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 56px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 40px; }
+    }
+    h2 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 8px 12px 0;
+      border-bottom: 1px solid var(--faint);
+      vertical-align: top;
+    }
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--rule);
+    }
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 18px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      background: transparent;
+      color: var(--ink);
+      border: none;
+      border-bottom: 1px solid var(--rule);
+      padding: 6px 0;
+      font: inherit;
+      outline: none;
+      width: 100%;
+    }
+    select option {
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .check-row {
+      display: flex;
+      gap: 24px;
+      margin: 8px 0 22px;
+      flex-wrap: wrap;
+    }
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--ink);
+    }
+    .cmd-block {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 12px 0;
+      color: var(--ink);
+    }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      min-height: 18px;
+    }
+    .empty {
+      padding: 24px 0;
+      color: var(--muted);
+      border-bottom: 1px solid var(--faint);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>MONOVM</h1>
+      <div class="meta-strip mono">
+        <span id="host-info">YÜKLENİYOR...</span>
+        <button id="theme-btn" type="button" onclick="toggleTheme()">KARA</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section>
+        <h2>SANAL MAKİNELER</h2>
+        <div id="vm-list"></div>
+
+        <div class="cmd-block" id="cmd-preview" style="display:none;">
+          <h2>QEMU KOMUTU</h2>
+          <pre id="cmd-text" class="mono"></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2>YENİ MAKİNE OLUŞTUR</h2>
+        <form id="create-form" onsubmit="createVm(event)">
+          <div class="field">
+            <label for="profile">PROFİL</label>
+            <select id="profile" onchange="applyProfile()"></select>
+          </div>
+          <div class="field">
+            <label for="name">MAKİNE ADI</label>
+            <input id="name" required placeholder="ubuntu-24-arm64">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="cpu_cores">CPU</label>
+              <input id="cpu_cores" type="number" min="1" max="64" value="2">
+            </div>
+            <div class="field">
+              <label for="memory_mb">RAM (MB)</label>
+              <input id="memory_mb" type="number" min="256" max="262144" step="256" value="2048">
+            </div>
+            <div class="field">
+              <label for="disk_size_gb">DİSK (GB)</label>
+              <input id="disk_size_gb" type="number" min="1" max="4096" value="32">
+            </div>
+          </div>
+          <div class="field">
+            <label for="iso_path">ISO / KURULUM İMAJI YOLU (OPSİYONEL)</label>
+            <input id="iso_path" placeholder="/path/to/os.iso">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="network">AĞ</label>
+              <select id="network">
+                <option value="user-nat">NAT (User)</option>
+                <option value="isolated">İzole</option>
+                <option value="none">Kapalı</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="display">EKRAN</label>
+              <select id="display">
+                <option value="auto">Otomatik</option>
+                <option value="vnc">VNC</option>
+                <option value="spice">SPICE</option>
+                <option value="headless">Başsız</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ssh_forward_port">SSH PORT</label>
+              <input id="ssh_forward_port" type="number" min="0" max="65535" value="2222">
+            </div>
+          </div>
+          <div class="check-row">
+            <label><input id="uefi" type="checkbox" checked> UEFI</label>
+            <label><input id="tpm" type="checkbox"> TPM 2.0</label>
+            <label><input id="allow_jit" type="checkbox" checked> JIT / HIZLANDIRMA</label>
+          </div>
+          <button type="submit" class="primary">OLUŞTUR VE DİSKİ HAZIRLA</button>
+          <div class="status-line mono" id="status"></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let profiles = [];
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      document.getElementById("theme-btn").textContent = next === "dark" ? "BEYAZ" : "KARA";
+      localStorage.setItem("monovm-theme", next);
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem("monovm-theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("theme-btn").textContent = "BEYAZ";
+      }
+    })();
+
+    async function loadAll() {
+      const [hostRes, profRes, vmRes] = await Promise.all([
+        fetch("/api/host").then(r => r.json()),
+        fetch("/api/profiles").then(r => r.json()),
+        fetch("/api/vms").then(r => r.json()),
+      ]);
+
+      document.getElementById("host-info").textContent =
+        `${hostRes.os} / ${hostRes.arch} / ${hostRes.cpu_cores} CORE / ${hostRes.hardware_accel || "tcg"}`;
+
+      profiles = profRes;
+      const sel = document.getElementById("profile");
+      if (sel.options.length === 0) {
+        for (const p of profiles) {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = `${p.label} — ${p.arch}`;
+          sel.appendChild(opt);
+        }
+        applyProfile();
+      }
+      renderVms(vmRes);
+    }
+
+    function applyProfile() {
+      const id = document.getElementById("profile").value;
+      const p = profiles.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("cpu_cores").value = p.default_cores;
+      document.getElementById("memory_mb").value = p.default_memory_mb;
+      document.getElementById("disk_size_gb").value = p.default_disk_gb;
+      document.getElementById("uefi").checked = p.uefi;
+      document.getElementById("tpm").checked = p.tpm;
+    }
+
+    function renderVms(vms) {
+      const el = document.getElementById("vm-list");
+      if (!vms.length) {
+        el.innerHTML = `<div class="empty">Henüz kayıtlı sanal makine yok. Sağdan bir profil seçerek oluşturun.</div>`;
+        return;
+      }
+      const rows = vms.map(v => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(v.name)}</strong><br>
+            <span class="mono" style="font-size:12px;color:var(--muted)">${escapeHtml(v.guest_os)} · ${escapeHtml(v.arch)}</span>
+          </td>
+          <td class="mono">${v.cpu_cores}C / ${v.memory_mb}M / ${v.disk_size_gb}G</td>
+          <td class="mono">${v.running ? "ÇALIŞIYOR" : "DURDU"}</td>
+          <td>
+            <div class="actions">
+              ${v.running
+                ? `<button onclick="vmAction('${v.id}','stop')">DURDUR</button>`
+                : `<button class="primary" onclick="vmAction('${v.id}','start')">BAŞLAT</button>`}
+              <button onclick="showCmd('${v.id}')">KOMUT</button>
+              <button onclick="deleteVm('${v.id}')">SİL</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>AD</th><th>KAYNAK</th><th>DURUM</th><th>İŞLEM</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function createVm(e) {
+      e.preventDefault();
+      const p = profiles.find(x => x.id === document.getElementById("profile").value) || profiles[0];
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        guest_os: p.guest_os,
+        arch: p.arch,
+        cpu_cores: Number(document.getElementById("cpu_cores").value),
+        memory_mb: Number(document.getElementById("memory_mb").value),
+        disk_size_gb: Number(document.getElementById("disk_size_gb").value),
+        iso_path: document.getElementById("iso_path").value.trim(),
+        network: document.getElementById("network").value,
+        display: document.getElementById("display").value,
+        ssh_forward_port: Number(document.getElementById("ssh_forward_port").value),
+        uefi: document.getElementById("uefi").checked,
+        tpm: document.getElementById("tpm").checked,
+        allow_jit: document.getElementById("allow_jit").checked,
+      };
+      const res = await fetch("/api/vms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(r => r.json());
+      document.getElementById("status").textContent = res.error ? `HATA: ${res.error}` : `OLUŞTURULDU: ${res.id}`;
+      if (!res.error) {
+        document.getElementById("name").value = "";
+        await loadAll();
+      }
+    }
+
+    async function vmAction(id, action) {
+      const res = await fetch(`/api/vms/${encodeURIComponent(id)}/${action}`, { method: "POST" }).then(r => r.json());
+      document.getElementById("status").textContent = res.error ? `HATA: ${res.error}` : res.message;
+      await loadAll();
+    }
+
+    async function showCmd(id) {
+      const res = await fetch(`/api/vms/${encodeURIComponent(id)}/command`).then(r => r.json());
+      document.getElementById("cmd-preview").style.display = "block";
+      document.getElementById("cmd-text").textContent = res.shell || res.error;
+    }
+
+    async function deleteVm(id) {
+      await fetch(`/api/vms/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await loadAll();
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

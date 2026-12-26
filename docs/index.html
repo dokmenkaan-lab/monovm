@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MONOVM — Çok Platformlu Sanal Makine Altyapısı</title>
+  <meta name="description" content="macOS, Windows, Linux, iOS/iPadOS ve Android için açık kaynaklı, tek çekirdekli QEMU/hypervisor sanal makine altyapısı.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#">MONOVM <span class="mono">v0.1.0</span></a>
+      <nav>
+        <a href="#indir" data-i18n="nav_download">İndir</a>
+        <a href="#matris" data-i18n="nav_matrix">Matris</a>
+        <a href="#komut" data-i18n="nav_builder">Komut</a>
+        <a href="#kurulum" data-i18n="nav_install">Kurulum</a>
+        <a href="https://github.com/dokmenkaan-lab/monovm" target="_blank" rel="noopener">GitHub</a>
+        <button class="text-btn mono" id="lang-btn" type="button">EN</button>
+        <button class="text-btn mono" id="theme-btn" type="button">KARA</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-kicker mono" data-i18n="hero_kicker">RUST ÇEKİRDEK · QEMU / HVF / WHPX / KVM / TCG · MIT LİSANSI</div>
+        <h1 data-i18n="hero_title">Her cihazda, her işletim sistemi.</h1>
+        <p class="hero-lead" data-i18n="hero_lead">
+          MonoVM; macOS, Windows, Linux, iPadOS/iOS ve Android üzerinde Linux, Windows, macOS, Android ve ARM64 sistemlerini çalıştırmak için tasarlanmış yalın, tek çekirdekli bir sanal makine altyapısıdır.
+        </p>
+        <div class="hero-links mono">
+          <a class="primary" id="auto-dl" href="https://github.com/dokmenkaan-lab/monovm/releases/latest" data-i18n="hero_dl">Sürümü İndir</a>
+          <a href="#indir" data-i18n="hero_all">Tüm Platformlar (.dmg / .exe / .tar.gz / .ipa / .apk)</a>
+          <a href="https://github.com/dokmenkaan-lab/monovm" target="_blank" rel="noopener" data-i18n="hero_src">Kaynak Kodu</a>
+        </div>
+      </section>
+
+      <section class="block" id="indir">
+        <div class="section-head">
+          <h2 data-i18n="dl_title">İNDİRMELER</h2>
+          <p data-i18n="dl_desc">Her sürüm GitHub Actions üzerinden doğrudan derlenir ve ücretsiz olarak yayınlanır. Hesap, abonelik veya telemetri yoktur.</p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_platform">PLATFORM</th>
+                <th data-i18n="th_format">PAKET</th>
+                <th data-i18n="th_accel">HIZLANDIRMA</th>
+                <th data-i18n="th_file">DOSYA</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td class="mono">.dmg</td>
+                <td class="mono">HVF / Virtualization / TCG</td>
+                <td class="mono"><a href="https://github.com/dokmenkaan-lab/monovm/releases/latest/download/monovm-macos.dmg">monovm-macos.dmg</a></td>
+              </tr>
+              <tr>
+                <td><strong>Windows</strong></td>
+                <td class="mono">.exe</td>
+                <td class="mono">WHPX / TCG</td>
+                <td class="mono"><a href="https://github.com/dokmenkaan-lab/monovm/releases/latest/download/monovm-windows-x86_64.exe">monovm-windows-x86_64.exe</a></td>
+              </tr>
+              <tr>
+                <td><strong>Linux</strong></td>
+                <td class="mono">.tar.gz</td>
+                <td class="mono">KVM / TCG</td>
+                <td class="mono"><a href="https://github.com/dokmenkaan-lab/monovm/releases/latest/download/monovm-linux-x86_64.tar.gz">monovm-linux-x86_64.tar.gz</a></td>
+              </tr>
+              <tr>
+                <td><strong>iOS / iPadOS</strong></td>
+                <td class="mono">.ipa (Sideload)</td>
+                <td class="mono">AltJIT / TrollStore / TCG</td>
+                <td class="mono"><a href="https://github.com/dokmenkaan-lab/monovm/releases/latest/download/monovm-ios-sideload.ipa">monovm-ios-sideload.ipa</a></td>
+              </tr>
+              <tr>
+                <td><strong>Android</strong></td>
+                <td class="mono">.apk</td>
+                <td class="mono">KVM (uyumlu cihaz) / TCG</td>
+                <td class="mono"><a href="https://github.com/dokmenkaan-lab/monovm/releases/latest/download/monovm-android.apk">monovm-android.apk</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="matris">
+        <div class="section-head">
+          <h2 data-i18n="mx_title">ÇAPRAZ PLATFORM MATRİSİ</h2>
+          <p data-i18n="mx_desc">Aynı mimaride donanım sanallaştırması (KVM, HVF, WHPX), farklı mimaride QEMU TCG emülasyonu otomatik seçilir.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="mono">
+            <thead>
+              <tr>
+                <th>ANA CİHAZ \ MİSAFİR</th>
+                <th>LINUX</th>
+                <th>WINDOWS</th>
+                <th>MACOS</th>
+                <th>ANDROID</th>
+                <th>IOS ARM64</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>macOS (Apple Silicon / Intel)</strong></td>
+                <td>HVF / TCG</td>
+                <td>HVF / TCG</td>
+                <td>Virtualization / HVF</td>
+                <td>HVF / TCG</td>
+                <td>ARM64 Virt</td>
+              </tr>
+              <tr>
+                <td><strong>Windows (x86_64 / ARM64)</strong></td>
+                <td>WHPX / TCG</td>
+                <td>WHPX / TCG</td>
+                <td>Q35 OpenCore</td>
+                <td>WHPX / TCG</td>
+                <td>TCG ARM64</td>
+              </tr>
+              <tr>
+                <td><strong>Linux (x86_64 / ARM64)</strong></td>
+                <td>KVM / TCG</td>
+                <td>KVM / TCG</td>
+                <td>KVM + OpenCore</td>
+                <td>KVM / TCG</td>
+                <td>TCG ARM64</td>
+              </tr>
+              <tr>
+                <td><strong>iOS / iPadOS (Sideload)</strong></td>
+                <td>TCG-JIT / Interp</td>
+                <td>TCG-JIT / Interp</td>
+                <td>TCG-JIT / Interp</td>
+                <td>TCG-JIT / Interp</td>
+                <td>ARM64 Virt</td>
+              </tr>
+              <tr>
+                <td><strong>Android (ARM64)</strong></td>
+                <td>KVM / TCG</td>
+                <td>TCG</td>
+                <td>TCG</td>
+                <td>KVM / TCG</td>
+                <td>TCG ARM64</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="komut">
+        <div class="section-head">
+          <h2 data-i18n="cmd_title">KOMUT ÖNİZLEME</h2>
+          <p data-i18n="cmd_desc">MonoVM çekirdeğinin seçtiğiniz ana cihaz ve misafir sistem için ürettiği gerçek QEMU parametresi.</p>
+        </div>
+        <div class="controls">
+          <div class="control">
+            <label for="c-host" data-i18n="lbl_host">ANA CİHAZ</label>
+            <select id="c-host">
+              <option value="macos-arm64">macOS (ARM64)</option>
+              <option value="windows-x64">Windows (x86_64)</option>
+              <option value="linux-x64">Linux (x86_64)</option>
+              <option value="ios-jit">iOS / iPadOS (AltJIT)</option>
+              <option value="ios-nojit">iOS / iPadOS (No-JIT)</option>
+              <option value="android-arm64">Android (ARM64)</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="c-guest" data-i18n="lbl_guest">MİSAFİR SİSTEM</label>
+            <select id="c-guest">
+              <option value="linux-aarch64">Linux (ARM64)</option>
+              <option value="linux-x86_64">Linux (x86_64)</option>
+              <option value="windows-x86_64">Windows 11 (x86_64)</option>
+              <option value="windows-aarch64">Windows 11 (ARM64)</option>
+              <option value="macos-x86_64">macOS (x86_64 OpenCore)</option>
+              <option value="android-x86_64">Android (x86_64)</option>
+              <option value="ios-arm64">iOS / iPadOS (ARM64 Dev)</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="c-cpu">CPU</label>
+            <input id="c-cpu" type="number" min="1" max="32" value="4">
+          </div>
+          <div class="control">
+            <label for="c-ram">RAM (MB)</label>
+            <input id="c-ram" type="number" min="512" max="65536" step="512" value="4096">
+          </div>
+        </div>
+        <pre class="cmd-out mono" id="cmd-out"></pre>
+      </section>
+
+      <section class="block" id="kurulum">
+        <div class="section-head">
+          <h2 data-i18n="inst_title">KURULUM & SIDELOAD</h2>
+          <p data-i18n="inst_desc">Her işletim sistemi için standart paket formatı kullanılır.</p>
+        </div>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <h3>iOS / iPadOS (.ipa Sideload)</h3>
+            <p data-i18n="inst_ios">AltStore, SideStore veya TrollStore ile imzasız .ipa dosyasını cihaza yükleyin. JIT olmadan da TCG yorumlayıcı modu ile çalışır.</p>
+            <code class="mono">AltStore / SideStore → + → monovm-ios-sideload.ipa</code>
+          </div>
+          <div class="spec-item">
+            <h3>macOS (.dmg)</h3>
+            <p data-i18n="inst_mac">DMG dosyasını açıp MonoVM.app uygulamasını Applications klasörüne sürükleyin. QEMU kuruluysa HVF otomatik devreye girer.</p>
+            <code class="mono">brew install qemu && open monovm-macos.dmg</code>
+          </div>
+          <div class="spec-item">
+            <h3>Windows (.exe)</h3>
+            <p data-i18n="inst_win">Kurulum dosyasını çalıştırın. Donanım hızlandırma için Windows Hypervisor Platform (WHPX) özelliğini açmanız önerilir.</p>
+            <code class="mono">winget install SoftwareFreedomConservancy.QEMU</code>
+          </div>
+          <div class="spec-item">
+            <h3>Linux (.tar.gz)</h3>
+            <p data-i18n="inst_lin">Arşivi açın ve install.sh betiğini çalıştırın. /dev/kvm erişimi varsa otomatik KVM hızlandırma kullanılır.</p>
+            <code class="mono">tar -xzf monovm-linux-x86_64.tar.gz && ./monovm-linux-x86_64/install.sh</code>
+          </div>
+          <div class="spec-item">
+            <h3>Android (.apk)</h3>
+            <p data-i18n="inst_and">APK dosyasını doğrudan cihaza kurun. Rust çekirdeği libmonovm_core.so olarak paketlenir.</p>
+            <code class="mono">adb install monovm-android.apk</code>
+          </div>
+          <div class="spec-item">
+            <h3>Tek Çekirdek Mimarisi</h3>
+            <p data-i18n="inst_core">Tüm platformlar aynı sıfır-bağımlılıklı Rust motorunu (monovm-core) C-FFI (monovm.h) veya yerel arayüz sunucusu üzerinden kullanır.</p>
+            <code class="mono">monovm ui 127.0.0.1:7420</code>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mono">
+      <span>MONOVM · MIT LICENSE</span>
+      <a href="https://github.com/dokmenkaan-lab/monovm" target="_blank" rel="noopener">github.com/dokmenkaan-lab/monovm</a>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

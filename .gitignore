@@ -1,0 +1,12 @@
+/target
+/dist
+/platforms/ios/build
+/platforms/ios/MonoVM.xcodeproj
+/platforms/android/.gradle
+/platforms/android/build
+/platforms/android/app/build
+/platforms/android/app/src/main/jniLibs
+*.qcow2
+*.img
+*.iso
+.DS_Store

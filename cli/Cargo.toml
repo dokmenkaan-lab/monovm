@@ -1,0 +1,15 @@
+[package]
+name = "monovm-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "MonoVM CLI and local monochrome web UI server"
+
+[[bin]]
+name = "monovm"
+path = "src/main.rs"
+
+[dependencies]
+monovm-core = { path = "../core" }

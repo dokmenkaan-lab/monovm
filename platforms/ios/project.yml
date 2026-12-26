@@ -1,0 +1,26 @@
+name: MonoVM
+options:
+  bundleIdPrefix: dev.monovm
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  MonoVM:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.monovm.ios
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: MonoVM.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/BridgingHeader.h
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/../../core/include"
+        LIBRARY_SEARCH_PATHS:
+          - "$(SRCROOT)/../../target/aarch64-apple-ios/release"
+        OTHER_LDFLAGS:
+          - "-lmonovm_core"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=MonoVM
+Comment=Cross-Platform Virtual Machine Engine
+Exec=monovm ui 127.0.0.1:7420
+Terminal=false
+Categories=System;Emulator;
