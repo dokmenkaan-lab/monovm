@@ -12,6 +12,6 @@ if command -v cargo-ndk >/dev/null 2>&1; then
 fi
 
 cd "$AND_DIR"
-gradle assembleRelease
-cp "$AND_DIR/app/build/outputs/apk/release/app-release-unsigned.apk" "$OUT_DIR/monovm-android.apk"
-echo "Created $OUT_DIR/monovm-android.apk"
+gradle assembleDebug
+cp "$AND_DIR/app/build/outputs/apk/debug/app-debug.apk" "$OUT_DIR/monovm-android.apk"
+echo "Created signed installable $OUT_DIR/monovm-android.apk"
