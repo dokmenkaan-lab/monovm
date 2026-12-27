@@ -24,6 +24,7 @@
       margin: 0;
       padding: 0;
       border-radius: 0;
+      box-shadow: none;
     }
     html, body {
       background: var(--bg);
@@ -38,7 +39,7 @@
       font-variant-numeric: tabular-nums;
     }
     .page {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 32px 24px 96px;
     }
@@ -48,7 +49,7 @@
       align-items: baseline;
       padding-bottom: 18px;
       border-bottom: 2px solid var(--rule);
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       gap: 16px;
       flex-wrap: wrap;
     }
@@ -60,14 +61,14 @@
     }
     .meta-strip {
       display: flex;
-      gap: 24px;
+      gap: 22px;
       align-items: baseline;
       flex-wrap: wrap;
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
-    button, .link-btn {
+    button, a.inline-link {
       background: transparent;
       color: var(--ink);
       border: none;
@@ -78,13 +79,17 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       cursor: pointer;
+      text-decoration: none;
     }
-    button:hover {
+    button:hover, a.inline-link:hover {
       opacity: 0.55;
     }
     button.primary {
       font-weight: 700;
       border-bottom-width: 2px;
+    }
+    .section-block {
+      margin-bottom: 48px;
     }
     .layout {
       display: grid;
@@ -92,7 +97,7 @@
       gap: 56px;
       align-items: start;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       .layout { grid-template-columns: 1fr; gap: 40px; }
     }
     h2 {
@@ -102,7 +107,20 @@
       text-transform: uppercase;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .table-wrap {
+      overflow-x: auto;
     }
     table {
       width: 100%;
@@ -110,7 +128,7 @@
     }
     th, td {
       text-align: left;
-      padding: 12px 8px 12px 0;
+      padding: 12px 12px 12px 0;
       border-bottom: 1px solid var(--faint);
       vertical-align: top;
     }
@@ -122,10 +140,18 @@
       color: var(--muted);
       border-bottom: 1px solid var(--rule);
     }
+    .dim {
+      opacity: 0.5;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
     .actions {
       display: flex;
       gap: 14px;
       flex-wrap: wrap;
+      align-items: baseline;
     }
     .field {
       display: flex;
@@ -194,8 +220,14 @@
       margin-top: 12px;
       min-height: 18px;
     }
+    .jobs-strip {
+      margin-bottom: 24px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 12px;
+    }
     .empty {
-      padding: 24px 0;
+      padding: 20px 0;
       color: var(--muted);
       border-bottom: 1px solid var(--faint);
     }
@@ -206,14 +238,29 @@
     <header>
       <h1>MONOVM</h1>
       <div class="meta-strip mono">
-        <span id="host-info">YÜKLENİYOR...</span>
+        <span id="host-info">CİHAZ TARANIYOR...</span>
         <button id="theme-btn" type="button" onclick="toggleTheme()">KARA</button>
       </div>
     </header>
 
+    <div id="jobs-bar" class="jobs-strip mono" style="display:none;"></div>
+
+    <section class="section-block">
+      <h2>
+        <span>CİHAZIN ÇALIŞTIRABİLECEĞİ SİSTEMLER VE ÖNERİLEN ÖZELLİKLER</span>
+        <span class="mono muted" id="advisor-summary"></span>
+      </h2>
+      <p class="section-sub">
+        Donanımınız (CPU, RAM, boş disk ve sanallaştırma motoru) analiz edilerek her işletim sistemi için önerilen ayarlar hesaplanır. Tek tıkla işletim sistemini indirip kurabilirsiniz.
+      </p>
+      <div class="table-wrap">
+        <div id="advisor-list"></div>
+      </div>
+    </section>
+
     <div class="layout">
       <section>
-        <h2>SANAL MAKİNELER</h2>
+        <h2>KURULU SANAL MAKİNELER</h2>
         <div id="vm-list"></div>
 
         <div class="cmd-block" id="cmd-preview" style="display:none;">
@@ -223,7 +270,7 @@
       </section>
 
       <section>
-        <h2>YENİ MAKİNE OLUŞTUR</h2>
+        <h2>MANUEL MAKİNE OLUŞTUR</h2>
         <form id="create-form" onsubmit="createVm(event)">
           <div class="field">
             <label for="profile">PROFİL</label>
@@ -288,6 +335,7 @@
 
   <script>
     let profiles = [];
+    let advisorData = [];
 
     function toggleTheme() {
       const root = document.documentElement;
@@ -306,14 +354,21 @@
     })();
 
     async function loadAll() {
-      const [hostRes, profRes, vmRes] = await Promise.all([
-        fetch("/api/host").then(r => r.json()),
+      const [advRes, profRes, vmRes] = await Promise.all([
+        fetch("/api/advisor").then(r => r.json()),
         fetch("/api/profiles").then(r => r.json()),
         fetch("/api/vms").then(r => r.json()),
       ]);
 
+      const h = advRes.host;
       document.getElementById("host-info").textContent =
-        `${hostRes.os} / ${hostRes.arch} / ${hostRes.cpu_cores} CORE / ${hostRes.hardware_accel || "tcg"}`;
+        `${h.os} / ${h.arch} / ${h.cpu_cores}C / ${h.total_memory_mb}MB RAM / ${h.free_disk_gb}GB BOŞ / ${h.hardware_accel || "tcg"}`;
+
+      advisorData = advRes.recommendations || [];
+      const runnableCount = advisorData.filter(r => r.runnable).length;
+      document.getElementById("advisor-summary").textContent =
+        `${runnableCount} / ${advisorData.length} SİSTEM ÇALIŞTIRILABİLİR`;
+      renderAdvisor(advisorData);
 
       profiles = profRes;
       const sel = document.getElementById("profile");
@@ -327,6 +382,109 @@
         applyProfile();
       }
       renderVms(vmRes);
+      pollJobs();
+    }
+
+    function renderAdvisor(recs) {
+      const el = document.getElementById("advisor-list");
+      const rows = recs.map((r, idx) => {
+        const c = r.catalog;
+        const rowClass = r.runnable ? "" : "dim";
+        const installBtn = c.direct_iso
+          ? `<button class="primary" onclick="installOs('${c.id}')">İNDİR VE KUR (~${c.approx_size_mb}MB)</button>`
+          : `<button class="primary" onclick="installOs('${c.id}')">KURULUMU HAZIRLA</button>
+             <a class="inline-link" href="${escapeHtml(c.download_url)}" target="_blank" rel="noopener">RESMİ İMAJ</a>`;
+        return `
+          <tr class="${rowClass}">
+            <td>
+              <strong>${escapeHtml(c.name)}</strong><br>
+              <span class="mono muted">${escapeHtml(c.arch)} · v${escapeHtml(c.version)}</span>
+            </td>
+            <td class="mono">
+              <strong>${escapeHtml(r.tier_label)}</strong><br>
+              <span class="muted">${escapeHtml(r.accel)}</span>
+            </td>
+            <td class="mono">
+              <strong>${r.recommended_cores}C · ${r.recommended_ram_mb} MB · ${r.recommended_disk_gb} GB</strong><br>
+              <span class="muted">${escapeHtml(r.reason)}</span>
+            </td>
+            <td>
+              <div class="actions">
+                ${installBtn}
+                <button onclick="applyRec(${idx})">FORMA AKTAR</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      el.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>İŞLETİM SİSTEMİ</th>
+              <th>UYUMLULUK</th>
+              <th>CİHAZINIZ İÇİN ÖNERİLEN SPEC</th>
+              <th>İŞLEM</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function applyRec(idx) {
+      const r = advisorData[idx];
+      if (!r) return;
+      document.getElementById("profile").value = r.catalog.profile_id;
+      document.getElementById("name").value = r.catalog.id;
+      document.getElementById("cpu_cores").value = r.recommended_cores;
+      document.getElementById("memory_mb").value = r.recommended_ram_mb;
+      document.getElementById("disk_size_gb").value = r.recommended_disk_gb;
+      document.getElementById("status").textContent =
+        `ÖNERİLEN SPEC UYGULANDI: ${r.catalog.name} (${r.recommended_cores}C / ${r.recommended_ram_mb}MB / ${r.recommended_disk_gb}GB)`;
+      document.getElementById("create-form").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function installOs(catalogId) {
+      const rec = advisorData.find(r => r.catalog.id === catalogId);
+      let customUrl = "";
+      if (rec && !rec.catalog.direct_iso) {
+        const entered = prompt(
+          `${rec.catalog.name} resmi portal gerektirir. Doğrudan ISO linkiniz varsa yapıştırın, yoksa boş bırakın (önerilen spec ile VM hazırlanır):`
+        );
+        if (entered === null) return;
+        customUrl = entered.trim();
+      }
+      const res = await fetch("/api/install", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ catalog_id: catalogId, custom_url: customUrl }),
+      }).then(r => r.json());
+      document.getElementById("status").textContent = res.error
+        ? `HATA: ${res.error}`
+        : `KURULUM BAŞLATILDI: ${res.job_id}`;
+      pollJobs();
+    }
+
+    async function pollJobs() {
+      const jobs = await fetch("/api/jobs").then(r => r.json());
+      const bar = document.getElementById("jobs-bar");
+      if (!jobs.length) {
+        bar.style.display = "none";
+        return;
+      }
+      bar.style.display = "block";
+      bar.innerHTML = jobs
+        .map(j => `<div><strong>[${escapeHtml(j.status.toUpperCase())}]</strong> ${escapeHtml(j.os_name)} — ${escapeHtml(j.detail)}</div>`)
+        .join("");
+
+      const active = jobs.some(j => j.status === "downloading");
+      if (active) {
+        setTimeout(pollJobs, 1500);
+      } else {
+        const vmRes = await fetch("/api/vms").then(r => r.json());
+        renderVms(vmRes);
+      }
     }
 
     function applyProfile() {
@@ -343,14 +501,14 @@
     function renderVms(vms) {
       const el = document.getElementById("vm-list");
       if (!vms.length) {
-        el.innerHTML = `<div class="empty">Henüz kayıtlı sanal makine yok. Sağdan bir profil seçerek oluşturun.</div>`;
+        el.innerHTML = `<div class="empty">Henüz kurulu sanal makine yok. Yukarıdan bir sistem seçip "İNDİR VE KUR" ile başlayabilirsiniz.</div>`;
         return;
       }
       const rows = vms.map(v => `
         <tr>
           <td>
             <strong>${escapeHtml(v.name)}</strong><br>
-            <span class="mono" style="font-size:12px;color:var(--muted)">${escapeHtml(v.guest_os)} · ${escapeHtml(v.arch)}</span>
+            <span class="mono muted">${escapeHtml(v.guest_os)} · ${escapeHtml(v.arch)}</span>
           </td>
           <td class="mono">${v.cpu_cores}C / ${v.memory_mb}M / ${v.disk_size_gb}G</td>
           <td class="mono">${v.running ? "ÇALIŞIYOR" : "DURDU"}</td>

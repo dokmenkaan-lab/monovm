@@ -6,7 +6,7 @@ extern "C" {
 #endif
 
 /**
- * Returns host capabilities (OS, CPU arch, cores, KVM/HVF/WHPX/TCG) as a JSON string.
+ * Returns host capabilities (OS, CPU arch, cores, RAM, free disk, KVM/HVF/WHPX/TCG) as JSON.
  * Caller must free the returned pointer with monovm_free_string().
  */
 char* monovm_detect_host_json(void);
@@ -16,6 +16,18 @@ char* monovm_detect_host_json(void);
  * Caller must free the returned pointer with monovm_free_string().
  */
 char* monovm_list_profiles_json(void);
+
+/**
+ * Returns downloadable OS image catalog entries as a JSON array.
+ * Caller must free the returned pointer with monovm_free_string().
+ */
+char* monovm_list_catalog_json(void);
+
+/**
+ * Returns device compatibility verdict and recommended CPU/RAM/Disk specs for every OS as JSON.
+ * Caller must free the returned pointer with monovm_free_string().
+ */
+char* monovm_advisor_json(void);
 
 /**
  * Builds the QEMU launch command JSON from a VmConfig JSON payload.

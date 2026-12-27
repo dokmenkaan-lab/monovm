@@ -1,4 +1,6 @@
 use crate::accel::HostCapabilities;
+use crate::advisor::advisor_to_json;
+use crate::catalog::catalog_to_json;
 use crate::config::VmConfig;
 use crate::profiles::profiles_to_json;
 use crate::runner::QemuCommand;
@@ -12,7 +14,7 @@ fn into_c_string(s: String) -> *mut c_char {
     }
 }
 
-/// Returns host OS, CPU arch, core count, and detected hardware hypervisor as JSON.
+/// Returns host OS, CPU arch, core count, RAM, free disk, and detected hardware hypervisor as JSON.
 #[no_mangle]
 pub extern "C" fn monovm_detect_host_json() -> *mut c_char {
     let host = HostCapabilities::detect();
@@ -23,6 +25,19 @@ pub extern "C" fn monovm_detect_host_json() -> *mut c_char {
 #[no_mangle]
 pub extern "C" fn monovm_list_profiles_json() -> *mut c_char {
     into_c_string(profiles_to_json())
+}
+
+/// Returns the downloadable OS catalog (ISO URLs, sizes, minimum specs) as JSON.
+#[no_mangle]
+pub extern "C" fn monovm_list_catalog_json() -> *mut c_char {
+    into_c_string(catalog_to_json())
+}
+
+/// Returns host compatibility analysis and per-OS recommended CPU/RAM/Disk specs as JSON.
+#[no_mangle]
+pub extern "C" fn monovm_advisor_json() -> *mut c_char {
+    let host = HostCapabilities::detect();
+    into_c_string(advisor_to_json(&host))
 }
 
 /// Builds a QEMU launch specification JSON from a VM configuration JSON string.

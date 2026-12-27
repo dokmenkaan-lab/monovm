@@ -44,6 +44,8 @@ pub struct HostCapabilities {
     pub os: String,
     pub arch: Arch,
     pub cpu_cores: usize,
+    pub total_memory_mb: u64,
+    pub free_disk_gb: u64,
     pub hardware_accel: Option<Acceleration>,
     pub qemu_x86_64: bool,
     pub qemu_aarch64: bool,
@@ -62,6 +64,8 @@ impl HostCapabilities {
         let cpu_cores = std::thread::available_parallelism()
             .map(|n| n.get())
             .unwrap_or(2);
+        let total_memory_mb = detect_total_memory_mb(&os);
+        let free_disk_gb = detect_free_disk_gb(&os);
 
         let hardware_accel = detect_hardware_accel(&os);
 
@@ -69,6 +73,8 @@ impl HostCapabilities {
             os,
             arch,
             cpu_cores,
+            total_memory_mb,
+            free_disk_gb,
             hardware_accel,
             qemu_x86_64: binary_exists("qemu-system-x86_64"),
             qemu_aarch64: binary_exists("qemu-system-aarch64"),
@@ -96,16 +102,90 @@ impl HostCapabilities {
             None => "null".to_string(),
         };
         format!(
-            "{{\"os\":{},\"arch\":{},\"cpu_cores\":{},\"hardware_accel\":{},\"qemu_x86_64\":{},\"qemu_aarch64\":{},\"qemu_img\":{}}}",
+            "{{\"os\":{},\"arch\":{},\"cpu_cores\":{},\"total_memory_mb\":{},\"free_disk_gb\":{},\"hardware_accel\":{},\"qemu_x86_64\":{},\"qemu_aarch64\":{},\"qemu_img\":{}}}",
             escape_json(&self.os),
             escape_json(self.arch.as_str()),
             self.cpu_cores,
+            self.total_memory_mb,
+            self.free_disk_gb,
             hw,
             self.qemu_x86_64,
             self.qemu_aarch64,
             self.qemu_img
         )
     }
+}
+
+fn detect_total_memory_mb(os: &str) -> u64 {
+    match os {
+        "linux" | "android" => {
+            if let Ok(content) = std::fs::read_to_string("/proc/meminfo") {
+                for line in content.lines() {
+                    if let Some(rest) = line.strip_prefix("MemTotal:") {
+                        if let Some(kb_str) = rest.split_whitespace().next() {
+                            if let Ok(kb) = kb_str.parse::<u64>() {
+                                return (kb / 1024).max(512);
+                            }
+                        }
+                    }
+                }
+            }
+            4096
+        }
+        "macos" => Command::new("sysctl")
+            .args(["-n", "hw.memsize"])
+            .output()
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .and_then(|s| s.trim().parse::<u64>().ok())
+            .map(|b| (b / (1024 * 1024)).max(1024))
+            .unwrap_or(8192),
+        "windows" => Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+            ])
+            .output()
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .and_then(|s| s.trim().parse::<u64>().ok())
+            .map(|b| (b / (1024 * 1024)).max(1024))
+            .unwrap_or(8192),
+        "ios" => 4096,
+        _ => 4096,
+    }
+}
+
+fn detect_free_disk_gb(os: &str) -> u64 {
+    if os == "windows" {
+        return Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "(Get-PSDrive -Name C).Free",
+            ])
+            .output()
+            .ok()
+            .and_then(|o| String::from_utf8(o.stdout).ok())
+            .and_then(|s| s.trim().parse::<u64>().ok())
+            .map(|b| b / (1024 * 1024 * 1024))
+            .unwrap_or(64);
+    }
+    let home = std::env::var("HOME").unwrap_or_else(|_| "/".to_string());
+    Command::new("df")
+        .args(["-Pk", &home])
+        .output()
+        .ok()
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .and_then(|s| {
+            s.lines()
+                .nth(1)
+                .and_then(|l| l.split_whitespace().nth(3))
+                .and_then(|kb| kb.parse::<u64>().ok())
+        })
+        .map(|kb| kb / (1024 * 1024))
+        .unwrap_or(64)
 }
 
 fn detect_hardware_accel(os: &str) -> Option<Acceleration> {
